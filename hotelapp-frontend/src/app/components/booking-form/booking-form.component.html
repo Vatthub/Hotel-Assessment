@@ -1,0 +1,92 @@
+<!-- TODO: completare il template -->
+
+<div class="page-header">
+  <button class="btn btn-secondary" (click)="goBack()">← Torna alle stanze</button>
+  <h2>Nuova prenotazione</h2>
+</div>
+
+<!-- Dettaglio stanza selezionata -->
+<!-- TODO: mostrare una card con i dettagli della stanza (room):
+     - numero, tipo, prezzo, descrizione
+     Mostrare solo se room non è null (*ngIf)
+-->
+<div *ngIf="room" class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title">Stanza {{ room.roomNumber }} - {{ room.type }}</h5>
+    <h6 class="card-subtitle mb-2 text-muted">
+      Prezzo: {{ room.pricePerNight | currency: 'EUR' }}
+    </h6>
+    <p class="card-text">{{ room.description }}</p>
+  </div>
+</div>
+
+<!-- Form prenotazione -->
+<!-- TODO: collegare il form con [formGroup]="bookingForm" e (ngSubmit)="onSubmit()" -->
+<div class="card">
+  <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label>Ospite</label>
+      <!-- TODO: collegare con formControlName="guestId"
+           Creare un <select> che itera guests con *ngFor
+           Ogni option ha [value]="guest.id" e mostra firstName + lastName + email
+      -->
+      <select formControlName="guestId" class="form-control">
+        <option value="">-- Seleziona un ospite --</option>
+        <option *ngFor="let guest of guests" [value]="guest.id">
+          {{ guest.firstName }} {{ guest.lastName }} - {{ guest.email }}
+        </option>
+      </select>
+      <!-- TODO: mostrare un messaggio di errore se il campo è invalid e touched -->
+      <div
+        *ngIf="bookingForm.get('guestId')?.invalid && bookingForm.get('guestId')?.touched"
+        class="field-error text-danger"
+      >
+        Seleziona un ospite
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Check-in</label>
+        <!-- TODO: collegare con formControlName="checkIn" -->
+        <input type="date" formControlName="checkIn" class="form-control" />
+        <!-- TODO: mostrare errore se invalid e touched -->
+        <div
+          *ngIf="bookingForm.get('checkIn')?.invalid && bookingForm.get('checkIn')?.touched"
+          class="field-error text-danger"
+        >
+          Inserisci il check-in
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Check-out</label>
+        <!-- TODO: collegare con formControlName="checkOut" -->
+        <input type="date" formControlName="checkOut" class="form-control" />
+        <!-- TODO: mostrare errore se invalid e touched -->
+        <div
+          *ngIf="bookingForm.get('checkOut')?.invalid && bookingForm.get('checkOut')?.touched"
+          class="field-error text-danger"
+        >
+          Inserisci il check-out
+        </div>
+      </div>
+    </div>
+
+    <!-- Messaggi feedback -->
+    <!-- TODO: mostrare errorMessage se presente -->
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+    <!-- TODO: mostrare successMessage se presente -->
+    <div *ngIf="successMessage" class="alert alert-success">
+      {{ successMessage }}
+    </div>
+
+    <div class="form-actions">
+      <!-- TODO: il bottone submit deve essere disabilitato se il form non è valido -->
+      <button type="submit" class="btn btn-primary" [disabled]="bookingForm.invalid">
+        Conferma prenotazione
+      </button>
+    </div>
+  </form>
+</div>

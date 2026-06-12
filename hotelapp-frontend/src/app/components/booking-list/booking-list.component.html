@@ -1,0 +1,69 @@
+<!-- TODO: completare il template -->
+
+<div class="page-header">
+  <h2>Prenotazioni</h2>
+</div>
+
+<!-- TODO: mostrare "Caricamento..." mentre isLoading è true -->
+<div *ngIf="isLoading">Caricamento...</div>
+
+<!-- TODO: mostrare errorMessage se presente -->
+<div *ngIf="errorMessage" class="alert alert-danger">
+  {{ errorMessage }}
+</div>
+
+<!-- Tabella prenotazioni -->
+<!-- TODO: costruire una tabella con *ngFor su bookings che mostra:
+     - Ospite (firstName + lastName)
+     - Email ospite
+     - Stanza (roomNumber + type)
+     - Check-in
+     - Check-out
+     - Status (CONFIRMED / CANCELLED)
+     - Colonna Azioni: bottone "Cancella" visibile SOLO se status è CONFIRMED
+       che chiama cancelBooking(booking.id)
+
+     BONUS: aggiungere una classe CSS alla riga in base allo status:
+       - "row-confirmed" se CONFIRMED
+       - "row-cancelled" se CANCELLED
+       (le classi sono già definite nel CSS)
+-->
+<table class="table" *ngIf="!isLoading && bookings.length > 0">
+  <thead>
+    <tr>
+      <th>Ospite</th>
+      <th>Email ospite</th>
+      <th>Stanza</th>
+      <th>Check-in</th>
+      <th>Check-out</th>
+      <th>Status</th>
+      <th>Azioni</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr
+      *ngFor="let booking of bookings"
+      [class.row-confirmed]="booking.status === 'CONFIRMED'"
+      [class.row-cancelled]="booking.status === 'CANCELLED'"
+    >
+      <td>{{ booking.guest.firstName }} {{ booking.guest.lastName }}</td>
+      <td>{{ booking.guest.email }}</td>
+      <td>{{ booking.room.roomNumber }} ({{ booking.room.type }})</td>
+      <td>{{ booking.checkIn }}</td>
+      <td>{{ booking.checkOut }}</td>
+      <td>{{ booking.status }}</td>
+      <td>
+        <button
+          *ngIf="booking.status === 'CONFIRMED'"
+          class="btn btn-danger"
+          (click)="cancelBooking(booking.id)"
+        >
+          Cancella
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- TODO (BONUS): se bookings è vuoto, mostrare "Nessuna prenotazione trovata" -->
+<div *ngIf="!isLoading && bookings.length === 0">Nessuna prenotazione trovata</div>
