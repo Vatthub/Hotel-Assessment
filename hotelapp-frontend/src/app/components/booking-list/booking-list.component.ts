@@ -7,19 +7,19 @@ import { Booking } from '../../models/models';
   selector: 'app-booking-list',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './booking-list.component.html'
+  templateUrl: './booking-list.component.html',
 })
 export class BookingListComponent implements OnInit {
-
   bookings: Booking[] = [];
   isLoading = false;
   errorMessage = '';
 
   // TODO: iniettare BookingService nel costruttore
-  constructor(/* TODO */) {}
+  constructor(private bookingService: BookingService) {}
 
   ngOnInit(): void {
     // TODO: al caricamento del componente, chiamare loadBookings()
+    this.loadBookings();
   }
 
   /**
@@ -29,6 +29,19 @@ export class BookingListComponent implements OnInit {
    */
   loadBookings(): void {
     // TODO
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.bookingService.getBookings().subscribe({
+      next: (data) => {
+        this.isLoading = false;
+        this.bookings = data;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = 'Errore caricando le prenotazioni';
+        console.error(this.errorMessage, err);
+      },
+    });
   }
 
   /**
@@ -42,6 +55,26 @@ export class BookingListComponent implements OnInit {
    * 4. In caso di errore, mostrare errorMessage
    */
   cancelBooking(id: number): void {
-    // TODO
+    if (!window.confirm('Vuoi davvero cancellare questa prenotazione?')) {
+      return;
+    }
+
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.bookingService.cancelBooking(id).subscribe({
+      next: () => {
+        this.isLoading = false;
+        this.bookings = this.bookings.map((booking) =>
+          booking.id === id ? { ...booking, status: 'CANCELLED' } : booking,
+        );
+      },
+
+      error: (error) => {
+        this.isLoading = false;
+        this.errorMessage = 'Errore cancellando la prenotazione';
+        console.error(this.errorMessage, error);
+      },
+    });
   }
 }
