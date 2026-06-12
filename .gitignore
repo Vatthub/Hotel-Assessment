@@ -4,3 +4,4 @@ hotelapp-backend/.idea
 hotelapp-backend/target
 .metadata
 .idea
+hotelapp-frontend/.prettierrc
