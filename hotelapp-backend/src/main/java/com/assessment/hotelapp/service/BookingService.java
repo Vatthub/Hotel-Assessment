@@ -18,14 +18,22 @@ import java.util.List;
 public class BookingService {
 
     // TODO: iniettare BookingRepository, RoomRepository e GuestRepository
+    private BookingRepository bookingRepository;
+    private RoomRepository roomRepository;
+    private GuestRepository guestRepository;
 
+    public BookingService(RoomRepository roomRepository, BookingRepository bookingRepository, GuestRepository guestRepository) {
+        this.roomRepository = roomRepository;
+        this.bookingRepository = bookingRepository;
+        this.guestRepository = guestRepository;
+    }
 
     /**
      * TODO: implementare il metodo che restituisce tutte le prenotazioni
      */
     public List<Booking> getAllBookings() {
         // TODO
-        return null;
+        return bookingRepository.findAll();
     }
 
     /**
@@ -35,7 +43,7 @@ public class BookingService {
      */
     public List<Booking> getBookingsByGuestEmail(String email) {
         // TODO
-        return null;
+        return bookingRepository.findByGuestEmail(email);
     }
 
     /**
@@ -52,7 +60,29 @@ public class BookingService {
      */
     public Booking createBooking(Long roomId, Long guestId, LocalDate checkIn, LocalDate checkOut) {
         // TODO
-        return null;
+
+        Room room = roomRepository.findById(roomId)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Stanza con id: " + roomId + " non trovata"));
+
+        Guest guest = guestRepository.findById(guestId)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Guest con id: " + guestId + " non trovato"));
+
+        if(checkIn == null || checkOut == null || checkIn.isBefore(checkOut)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La data di CheckIn deve essere prima della data di CheckOut");
+        }
+
+        List<Booking> overlappingBookings = bookingRepository.findOverlappingBookings(room, checkIn, checkOut);
+        if(!overlappingBookings.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La stanza selezionata è già occupata nel periodo");
+        }
+        Booking booking = new Booking();
+        booking.setRoom(room);
+        booking.setGuest(guest);
+        booking.setCheckIn(checkIn);
+        booking.setCheckOut(checkOut);
+        booking.setStatus(Booking.BookingStatus.CONFIRMED);
+
+        return bookingRepository.save(booking);
     }
 
     /**
@@ -65,6 +95,9 @@ public class BookingService {
      */
     public Booking cancelBooking(Long id) {
         // TODO
-        return null;
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prenotazione con id: " + id + " non trovata"));
+        booking.setStatus(Booking.BookingStatus.CANCELLED);
+        return bookingRepository.save(booking);
     }
 }
