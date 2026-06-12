@@ -8,20 +8,28 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class RoomService {
 
     // TODO: iniettare RoomRepository e BookingRepository tramite @Autowired o constructor injection
+    private RoomRepository roomRepository;
+    private BookingRepository bookingRepository;
 
+    public RoomService(RoomRepository roomRepository, BookingRepository bookingRepository) {
+        this.roomRepository = roomRepository;
+        this.bookingRepository = bookingRepository;
+    }
 
     /**
      * TODO: implementare il metodo che restituisce tutte le stanze
      */
     public List<Room> getAllRooms() {
         // TODO: usare il repository per recuperare tutte le stanze
-        return null;
+        return roomRepository.findAll();
     }
 
     /**
@@ -38,6 +46,9 @@ public class RoomService {
      */
     public List<Room> getAvailableRooms(LocalDate checkIn, LocalDate checkOut) {
         // TODO
-        return null;
+        return roomRepository.findAll()
+                .stream()
+                .filter(room -> bookingRepository.findOverlappingBookings(room,checkIn,checkOut).isEmpty())
+                .toList();
     }
 }
