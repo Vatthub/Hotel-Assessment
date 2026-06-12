@@ -12,10 +12,17 @@ import java.util.Map;
 
 // TODO: aggiungere le annotazioni necessarie per rendere questa classe un REST controller
 //       e impostare il base path "/bookings"
-
+@CrossOrigin
+@RestController
+@RequestMapping("/bookings")
 public class BookingController {
 
     // TODO: iniettare BookingService
+    private BookingService bookingService;
+
+    public BookingController(BookingService bookingService) {
+        this.bookingService = bookingService;
+    }
 
     /**
      * TODO: implementare l'endpoint per ottenere tutte le prenotazioni,
@@ -25,10 +32,16 @@ public class BookingController {
      *
      * Suggerimento: usa @RequestParam(required = false)
      */
-    public List<Booking> getBookings(/* TODO: parametro opzionale guestEmail */ ) {
+    @GetMapping
+    public List<Booking> getBookings(@RequestParam(required = false) String guestEmail) {
         // TODO
-        return null;
-    }
+        if (guestEmail == null) {
+            return bookingService.getAllBookings();
+        }
+        else {
+            return bookingService.getBookingsByGuestEmail(guestEmail);
+        }
+        }
 
     /**
      * TODO: implementare l'endpoint per creare una nuova prenotazione
@@ -46,10 +59,18 @@ public class BookingController {
      *
      * Suggerimento: ricevi il body come Map<String, String> e converti i valori
      */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public Booking createBooking(@RequestBody Map<String, String> body) {
         // TODO: estrarre roomId, guestId, checkIn, checkOut dal body
         //       e chiamare il service
-        return null;
+
+        Long roomId = Long.valueOf(body.get("roomId"));
+        Long guestId = Long.valueOf(body.get("guestId"));
+        LocalDate checkIn = LocalDate.parse(body.get("checkIn"));
+        LocalDate checkOut = LocalDate.parse(body.get("checkOut"));
+
+        return bookingService.createBooking(roomId, guestId, checkIn, checkOut);
     }
 
     /**
@@ -59,8 +80,9 @@ public class BookingController {
      *
      * Suggerimento: usa @PathVariable per l'id
      */
-    public Booking cancelBooking(/* TODO: parametro id */ ) {
+    @PutMapping("/{id}/cancel")
+    public Booking cancelBooking(@PathVariable Long id) {
         // TODO
-        return null;
+        return bookingService.cancelBooking(id);
     }
 }
