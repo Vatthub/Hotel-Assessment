@@ -12,18 +12,27 @@ import java.util.List;
 // TODO: aggiungere le annotazioni necessarie per rendere questa classe un REST controller
 //       e impostare il base path "/rooms"
 
+@CrossOrigin
+@RestController
+@RequestMapping("/rooms")
 public class RoomController {
 
     // TODO: iniettare RoomService
+    private RoomService roomService;
+
+    public RoomController(RoomService roomService) {
+        this.roomService = roomService;
+    }
 
     /**
      * TODO: implementare l'endpoint che restituisce tutte le stanze
      * Metodo HTTP: GET
      * Path: /rooms
      */
+    @GetMapping
     public List<Room> getAllRooms() {
         // TODO
-        return null;
+        return roomService.getAllRooms();
     }
 
     /**
@@ -34,8 +43,10 @@ public class RoomController {
      *
      * Suggerimento: usa @RequestParam e @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
      */
-    public List<Room> getAvailableRooms(/* TODO: parametri */ ) {
+    @GetMapping("/available")
+    public List<Room> getAvailableRooms(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkIn,
+                                        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkOut) {
         // TODO
-        return null;
+        return roomService.getAvailableRooms(checkIn, checkOut);
     }
 }
