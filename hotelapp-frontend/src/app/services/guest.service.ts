@@ -5,11 +5,10 @@ import { Guest } from '../models/models';
 
 // Questo service è già implementato — non devi modificarlo.
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class GuestService {
-
-  private apiUrl = 'http://localhost:8080/guests';
+  private apiUrl = 'http://localhost:9000/guests';
 
   constructor(private http: HttpClient) {}
 

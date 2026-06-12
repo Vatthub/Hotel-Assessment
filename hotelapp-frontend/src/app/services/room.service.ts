@@ -7,7 +7,7 @@ import { Room } from '../models/models';
   providedIn: 'root',
 })
 export class RoomService {
-  private apiUrl = 'http://localhost:8080/rooms';
+  private apiUrl = 'http://localhost:9000/rooms';
 
   // TODO: iniettare HttpClient nel costruttore
   constructor(private http: HttpClient) {}

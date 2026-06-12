@@ -7,7 +7,7 @@ import { Booking, CreateBookingRequest } from '../models/models';
   providedIn: 'root',
 })
 export class BookingService {
-  private apiUrl = 'http://localhost:8080/bookings';
+  private apiUrl = 'http://localhost:9000/bookings';
 
   // TODO: iniettare HttpClient nel costruttore
   constructor(private http: HttpClient) {}
