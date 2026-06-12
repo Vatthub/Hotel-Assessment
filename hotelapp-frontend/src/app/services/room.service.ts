@@ -4,14 +4,13 @@ import { Observable } from 'rxjs';
 import { Room } from '../models/models';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class RoomService {
-
   private apiUrl = 'http://localhost:8080/rooms';
 
   // TODO: iniettare HttpClient nel costruttore
-  constructor(/* TODO */) {}
+  constructor(private http: HttpClient) {}
 
   /**
    * TODO: implementare il metodo che chiama GET /rooms
@@ -19,7 +18,7 @@ export class RoomService {
    */
   getRooms(): Observable<Room[]> {
     // TODO
-    return null as any;
+    return this.http.get<Room[]>(this.apiUrl);
   }
 
   /**
@@ -31,6 +30,7 @@ export class RoomService {
    */
   getAvailableRooms(checkIn: string, checkOut: string): Observable<Room[]> {
     // TODO
-    return null as any;
+    let params = new HttpParams().set('checkIn', checkIn).set('checkOut', checkOut);
+    return this.http.get<Room[]>(`${this.apiUrl}/available`, { params });
   }
 }
