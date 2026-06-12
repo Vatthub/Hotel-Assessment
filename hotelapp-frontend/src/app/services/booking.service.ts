@@ -4,14 +4,13 @@ import { Observable } from 'rxjs';
 import { Booking, CreateBookingRequest } from '../models/models';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class BookingService {
-
   private apiUrl = 'http://localhost:8080/bookings';
 
   // TODO: iniettare HttpClient nel costruttore
-  constructor(/* TODO */) {}
+  constructor(private http: HttpClient) {}
 
   /**
    * TODO: implementare il metodo che chiama GET /bookings
@@ -20,7 +19,11 @@ export class BookingService {
    */
   getBookings(guestEmail?: string): Observable<Booking[]> {
     // TODO
-    return null as any;
+    let params = new HttpParams();
+    if (guestEmail) {
+      params = params.set('guestEmail', guestEmail);
+    }
+    return this.http.get<Booking[]>(this.apiUrl, { params });
   }
 
   /**
@@ -30,7 +33,7 @@ export class BookingService {
    */
   createBooking(booking: CreateBookingRequest): Observable<Booking> {
     // TODO
-    return null as any;
+    return this.http.post<Booking>(this.apiUrl, booking);
   }
 
   /**
@@ -39,6 +42,6 @@ export class BookingService {
    */
   cancelBooking(id: number): Observable<Booking> {
     // TODO
-    return null as any;
+    return this.http.put<Booking>(`${this.apiUrl}/${id}/cancel`, {});
   }
 }
